@@ -1,0 +1,31 @@
+# .NET
+**/bin/
+**/obj/
+
+# SQLite database
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# Uploaded test documents
+backend/Claims.Api/uploads/*
+
+# Node.js
+**/node_modules/
+
+# Angular build and cache
+**/dist/
+**/.angular/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db

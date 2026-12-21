@@ -1,0 +1,610 @@
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">P</div>
+      <div>
+        <h2>ProtectYou</h2>
+        <span>INSURANCE</span>
+      </div>
+    </div>
+
+    <div class="menu-label">WORKSPACE</div>
+
+    <nav>
+      <a class="nav-item"
+         [class.active]="activeSection === 'Dashboard'"
+         (click)="navigateTo('Dashboard')">
+        ▦ <span>Dashboard</span>
+      </a>
+
+      <a class="nav-item"
+         [class.active]="activeSection === 'Claims'"
+         (click)="navigateTo('Claims')">
+        ▤ <span>Claims</span>
+      </a>
+
+      <a class="nav-item"
+         [class.active]="activeSection === 'Documents'"
+         (click)="navigateTo('Documents')">
+        ▧ <span>Documents</span>
+      </a>
+
+      <a class="nav-item"
+         [class.active]="activeSection === 'Repairer Communication'"
+         (click)="navigateTo('Repairer Communication')">
+        ✉ <span>Repairer Communication</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-avatar">SA</div>
+      <div>
+        <strong>Sarah Anderson</strong>
+        <span>Claims Adjuster</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <span class="breadcrumb">Workspace / {{ activeSection }}</span>
+        <h1>{{ showNewClaimForm ? 'Create New Claim' : activeSection }}</h1>
+      </div>
+      <div class="topbar-right">
+        <span class="today">Claims Workbench</span>
+        <div class="profile-avatar">SA</div>
+      </div>
+    </header>
+
+    @if (showNewClaimForm) {
+      <section class="new-claim-form">
+        <div class="form-heading">
+          <div>
+            <h2>Create New Claim</h2>
+            <p>Enter the policyholder and claim details.</p>
+          </div>
+          <button type="button" class="close-button"
+                  (click)="showNewClaimForm = false">✕</button>
+        </div>
+
+        <form (ngSubmit)="createClaim()">
+          <div class="form-grid">
+            <label>
+              Claim Number *
+              <input name="claimNumber"
+                     [(ngModel)]="newClaim.claimNumber"
+                     placeholder="CLM-2026-004" required>
+            </label>
+
+            <label>
+              Policyholder Name *
+              <input name="policyholderName"
+                     [(ngModel)]="newClaim.policyholderName"
+                     placeholder="Full name" required>
+            </label>
+
+            <label>
+              Claim Type *
+              <select name="claimType" [(ngModel)]="newClaim.claimType">
+                <option value="Auto">Auto</option>
+                <option value="Home">Home</option>
+                <option value="Health">Health</option>
+                <option value="Travel">Travel</option>
+              </select>
+            </label>
+
+            <label>
+              Claim Amount (₹) *
+              <input type="number" name="amount"
+                     [(ngModel)]="newClaim.amount" min="1" required>
+            </label>
+
+            <label>
+              Repairer Name *
+              <input name="repairerName"
+                     [(ngModel)]="newClaim.repairerName"
+                     placeholder="Repairer name" required>
+            </label>
+
+            <label>
+              Assigned Adjuster
+              <input name="assignedAdjuster"
+                     [(ngModel)]="newClaim.assignedAdjuster">
+            </label>
+
+            <label class="full-width">
+              Claim Description *
+              <textarea name="description"
+                        [(ngModel)]="newClaim.description"
+                        rows="3"
+                        placeholder="Describe the claim..."
+                        required></textarea>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="secondary-button"
+                    (click)="showNewClaimForm = false">
+              Cancel
+            </button>
+
+            <button type="submit" class="primary-button"
+                    [disabled]="savingClaim">
+              {{ savingClaim ? 'Saving...' : 'Create Claim' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    } @else {
+
+      @if (successMessage) {
+        <div class="success-message">✓ {{ successMessage }}</div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-message">{{ errorMessage }}</div>
+      }
+
+      @if (activeSection === 'Dashboard') {
+        <section class="welcome">
+          <div>
+            <h2>Good morning, Sarah 👋</h2>
+            <p>Here's what's happening with your claims today.</p>
+          </div>
+          <div class="welcome-actions">
+            <button class="secondary-button" (click)="loadClaims()">
+              ↻ Refresh Claims
+            </button>
+            <button class="primary-button" (click)="showNewClaimForm = true">
+              + New Claim
+            </button>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-heading">
+              <span>Total Claims</span>
+              <span class="stat-icon blue">▤</span>
+            </div>
+            <h2>{{ claims.length }}</h2>
+            <p>Across all claim statuses</p>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-heading">
+              <span>Pending Review</span>
+              <span class="stat-icon orange">◷</span>
+            </div>
+            <h2>{{ pendingCount }}</h2>
+            <p>Awaiting assessment</p>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-heading">
+              <span>In Progress</span>
+              <span class="stat-icon purple">↻</span>
+            </div>
+            <h2>{{ inProgressCount }}</h2>
+            <p>Currently being processed</p>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-heading">
+              <span>Resolved</span>
+              <span class="stat-icon green">✓</span>
+            </div>
+            <h2>{{ resolvedCount }}</h2>
+            <p>Successfully completed</p>
+          </div>
+        </section>
+      }
+
+      @if (activeSection === 'Dashboard' || activeSection === 'Claims') {
+        <section class="claims-section">
+          <div class="section-heading">
+            <div>
+              <h2>{{ activeSection === 'Dashboard' ? 'Recent Claims' : 'All Claims' }}</h2>
+              <p>Monitor and manage your claims.</p>
+            </div>
+            <button class="primary-button"
+                    (click)="showNewClaimForm = true">
+              + New Claim
+            </button>
+          </div>
+
+          <div class="filters">
+            <input type="text"
+                   placeholder="⌕ Search by claim ID or policyholder..."
+                   [value]="searchTerm"
+                   (input)="onSearch($event)">
+
+            <select [value]="selectedStatus"
+                    (change)="onStatusChange($event)">
+              <option value="All">All Statuses</option>
+              <option value="Pending Review">Pending Review</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+
+          @if (loading) {
+            <div class="empty-state">Loading claims from database...</div>
+          } @else if (filteredClaims.length === 0) {
+            <div class="empty-state">No claims found matching your search.</div>
+          } @else {
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>CLAIM ID</th>
+                    <th>POLICYHOLDER</th>
+                    <th>CLAIM TYPE</th>
+                    <th>DATE SUBMITTED</th>
+                    <th>AMOUNT</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (claim of filteredClaims; track claim.id) {
+                    <tr>
+                      <td><strong>{{ claim.claimNumber }}</strong></td>
+                      <td>{{ claim.policyholderName }}</td>
+                      <td>{{ claim.claimType }}</td>
+                      <td>{{ claim.dateSubmitted | date:'dd MMM yyyy' }}</td>
+                      <td>{{ claim.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+                      <td>
+                        <span class="status"
+                              [class.pending]="claim.status === 'Pending Review'"
+                              [class.progress]="claim.status === 'In Progress'"
+                              [class.approved]="claim.status === 'Resolved'"
+                              [class.rejected]="claim.status === 'Rejected'">
+                          {{ claim.status }}
+                        </span>
+                      </td>
+                      <td>
+                        <select [value]="claim.status"
+                                (change)="updateStatus(claim, $any($event.target).value)"
+                                aria-label="Update claim status">
+                          <option value="Pending Review">Pending Review</option>
+                          <option value="In Progress">In Progress</option>
+                          <option value="Resolved">Resolved</option>
+                          <option value="Rejected">Rejected</option>
+                        </select>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+
+     
+@if (activeSection === 'Documents') {
+  <section class="claims-section documents-page">
+
+    <div class="section-heading">
+      <div>
+        <h2>Document Management</h2>
+        <p>Upload and manage documents associated with insurance claims.</p>
+      </div>
+      <span class="document-count">
+        {{ documents.length }} Documents
+      </span>
+    </div>
+
+    @if (documentMessage) {
+      <div class="success-message">✓ {{ documentMessage }}</div>
+    }
+
+    @if (documentError) {
+      <div class="error-message">{{ documentError }}</div>
+    }
+
+    <div class="document-upload-card">
+      <h3>Upload New Document</h3>
+      <p>Select a claim and attach its supporting document.</p>
+
+      <div class="document-upload-grid">
+
+        <label>
+          Select Claim *
+          <select
+           [value]="selectedFilterClaimId ?? ''"
+(change)="onDocumentFilterChange($event)">
+            <option value="">Choose a claim</option>
+            @for (claim of claims; track claim.id) {
+              <option [value]="claim.id">
+                {{ claim.claimNumber }} — {{ claim.policyholderName }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Choose Document *
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onDocumentFileSelected($event)">
+        </label>
+
+      </div>
+
+      @if (selectedFile) {
+        <div class="selected-file">
+          Selected: {{ selectedFile.name }}
+          ({{ (selectedFile.size / 1024).toFixed(1) }} KB)
+        </div>
+      }
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="uploadingDocument"
+          (click)="uploadDocument()">
+          {{ uploadingDocument ? 'Uploading...' : '↑ Upload Document' }}
+        </button>
+      </div>
+
+      <small>Supported formats: PDF, JPG, JPEG and PNG. Maximum size: 10 MB.</small>
+    </div>
+
+    <div class="document-list-card">
+      <div class="section-heading">
+        <div>
+          <h3>Uploaded Documents</h3>
+          <p>Documents stored against your claims.</p>
+        </div>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="loadDocuments()">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div class="filters">
+        <select
+          [value]="selectedUploadClaimId ?? ''"
+(change)="selectedUploadClaimId = $any($event.target).value ? +$any($event.target).value : null">
+          <option value="">All Claims</option>
+          @for (claim of claims; track claim.id) {
+            <option [value]="claim.id">
+              {{ claim.claimNumber }}
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (documentsLoading) {
+        <div class="empty-state">Loading documents...</div>
+      } @else if (documents.length === 0) {
+        <div class="empty-state">
+          No documents uploaded yet.
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>DOCUMENT NAME</th>
+                <th>CLAIM ID</th>
+                <th>FILE SIZE</th>
+                <th>UPLOADED ON</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (document of documents; track document.id) {
+                <tr>
+                  <td>
+                    <strong>▤ {{ document.fileName }}</strong>
+                  </td>
+
+                  <td>
+                    {{ claims.find(c => c.id === document.claimId)?.claimNumber || document.claimId }}
+                  </td>
+
+                  <td>
+                    {{ (document.fileSize / 1024).toFixed(1) }} KB
+                  </td>
+
+                  <td>
+                    {{ document.uploadedAt | date:'dd MMM yyyy, hh:mm a' }}
+                  </td>
+
+                  <td>
+                    <div class="document-actions">
+                      <a
+                        class="document-download"
+                        [href]="'/api/documents/' + document.id + '/download'">
+                        Download
+                      </a>
+
+                      <button
+                        type="button"
+                        class="document-delete"
+                        (click)="deleteDocument(document)">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+  </section>
+}
+
+
+
+@if (activeSection === 'Repairer Communication') {
+  <section class="claims-section communication-page">
+
+    <div class="section-heading">
+      <div>
+        <h2>Repairer Communication</h2>
+        <p>Manage communication with partner repairers.</p>
+      </div>
+
+      <span class="document-count">
+        {{ repairerMessages.length }} Messages
+      </span>
+    </div>
+
+    @if (messageSuccess) {
+      <div class="success-message">✓ {{ messageSuccess }}</div>
+    }
+
+    @if (messageError) {
+      <div class="error-message">{{ messageError }}</div>
+    }
+
+    <div class="document-upload-card">
+      <h3>Compose Message</h3>
+      <p>Record an outgoing communication against a claim.</p>
+
+      <div class="document-upload-grid">
+
+        <label>
+          Select Claim *
+          <select
+            [value]="selectedMessageClaimId ?? ''"
+            (change)="onMessageClaimChange($event)">
+            <option value="">Choose a claim</option>
+
+            @for (claim of claims; track claim.id) {
+              <option [value]="claim.id">
+                {{ claim.claimNumber }} — {{ claim.policyholderName }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Partner Repairer
+          <input
+            type="text"
+            [value]="claims.find(c => c.id === selectedMessageClaimId)?.repairerName || ''"
+            readonly>
+        </label>
+
+      </div>
+
+      <div class="communication-fields">
+
+        <label>
+          Subject *
+          <input
+            type="text"
+            [(ngModel)]="newMessage.subject"
+            placeholder="Enter message subject">
+        </label>
+
+        <label>
+          Message *
+          <textarea
+            rows="5"
+            [(ngModel)]="newMessage.message"
+            placeholder="Write your message to the repairer...">
+          </textarea>
+        </label>
+
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="sendingMessage"
+          (click)="sendRepairerMessage()">
+          {{ sendingMessage ? 'Saving...' : '✉ Record Message' }}
+        </button>
+      </div>
+
+      <small>
+        Messages are recorded in the workbench. External email delivery is not configured.
+      </small>
+    </div>
+
+    <div class="document-list-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Communication History</h3>
+          <p>Previously recorded repairer communications.</p>
+        </div>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="loadRepairerMessages()">
+          ↻ Refresh
+        </button>
+      </div>
+
+      @if (messagesLoading) {
+        <div class="empty-state">Loading messages...</div>
+      } @else if (repairerMessages.length === 0) {
+        <div class="empty-state">
+          No communication history available.
+        </div>
+      } @else {
+
+        <div class="communication-list">
+
+          @for (item of repairerMessages; track item.id) {
+            <div class="communication-item">
+
+              <div class="communication-item-header">
+                <div>
+                  <strong>{{ item.subject }}</strong>
+                  <span>{{ item.repairerName }}</span>
+                </div>
+
+                <span class="message-direction">
+                  {{ item.direction }}
+                </span>
+              </div>
+
+              <p>{{ item.message }}</p>
+
+              <div class="communication-meta">
+                Claim ID: {{ item.claimId }}
+                <span>•</span>
+                {{ item.sentAt | date:'dd MMM yyyy, hh:mm a' }}
+              </div>
+
+            </div>
+          }
+
+        </div>
+      }
+
+    </div>
+
+  </section>
+}
+
+     
+
+
+    }
+
+    <footer>© 2026 ProtectYou Insurance. Claims Workbench.</footer>
+  </main>
+</div>
